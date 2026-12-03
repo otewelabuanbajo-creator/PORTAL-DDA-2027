@@ -8,15 +8,48 @@
 declare(strict_types=1);
 
 // =============================================================================
-// PENGATURAN KONEKSI DATABASE POSTGRESQL (Ubah sesuai instalasi lokal Anda)
+// PENGATURAN KONEKSI DATABASE POSTGRESQL
+// Prioritas: DATABASE_URL -> Env Vars (DB_* / PG*) -> Default Lokal XAMPP/Windows
 // =============================================================================
-define('DB_HOST', '127.0.0.1');
-define('DB_PORT', '5432');
-define('DB_NAME', 'portal_dda_2027');
-define('DB_USER', 'postgres');
-define('DB_PASSWORD', 'Mandalika_123');
+$__dbUrl = getenv('DATABASE_URL') ?: '';
+$__parsedDb = $__dbUrl !== '' ? parse_url($__dbUrl) : false;
+$__parsedQuery = [];
+if (is_array($__parsedDb) && !empty($__parsedDb['query'])) {
+    parse_str($__parsedDb['query'], $__parsedQuery);
+}
+
+$__envFirst = static function (array $keys, string $default = ''): string {
+    foreach ($keys as $key) {
+        $val = getenv($key);
+        if ($val !== false && $val !== '') {
+            return (string) $val;
+        }
+    }
+    return $default;
+};
+
+define('DB_HOST', (is_array($__parsedDb) && !empty($__parsedDb['host']))
+    ? (string) $__parsedDb['host']
+    : $__envFirst(['DB_HOST', 'PGHOST'], '127.0.0.1'));
+define('DB_PORT', (is_array($__parsedDb) && !empty($__parsedDb['port']))
+    ? (string) $__parsedDb['port']
+    : $__envFirst(['DB_PORT', 'PGPORT'], '5432'));
+define('DB_NAME', (is_array($__parsedDb) && !empty($__parsedDb['path']))
+    ? ltrim((string) $__parsedDb['path'], '/')
+    : $__envFirst(['DB_NAME', 'PGDATABASE'], 'portal_dda_2027'));
+define('DB_USER', (is_array($__parsedDb) && isset($__parsedDb['user']))
+    ? rawurldecode((string) $__parsedDb['user'])
+    : $__envFirst(['DB_USER', 'PGUSER'], 'postgres'));
+define('DB_PASSWORD', (is_array($__parsedDb) && isset($__parsedDb['pass']))
+    ? rawurldecode((string) $__parsedDb['pass'])
+    : $__envFirst(['DB_PASSWORD', 'PGPASSWORD'], 'Mandalika_123'));
 define('DB_PASS', DB_PASSWORD);
+define('DB_SSLMODE', !empty($__parsedQuery['sslmode'])
+    ? (string) $__parsedQuery['sslmode']
+    : $__envFirst(['DB_SSLMODE', 'PGSSLMODE'], ''));
 define('DB_CHARSET', 'UTF8');
+
+unset($__dbUrl, $__parsedDb, $__parsedQuery, $__envFirst);
 
 /**
  * Mengembalikan instance PDO PostgreSQL singleton dan otomatis membuat database
@@ -44,11 +77,13 @@ function db(bool $throwOnError = false): PDO
         PDO::ATTR_EMULATE_PREPARES   => false,
     ];
 
+    $sslSuffix = DB_SSLMODE !== '' ? ';sslmode=' . DB_SSLMODE : '';
     $dsn = sprintf(
-        'pgsql:host=%s;port=%s;dbname=%s',
+        'pgsql:host=%s;port=%s;dbname=%s%s',
         DB_HOST,
         DB_PORT,
-        DB_NAME
+        DB_NAME,
+        $sslSuffix
     );
 
     try {
@@ -63,7 +98,7 @@ function db(bool $throwOnError = false): PDO
 
         if ($isMissingDb) {
             try {
-                $maintenanceDsn = sprintf('pgsql:host=%s;port=%s;dbname=postgres', DB_HOST, DB_PORT);
+                $maintenanceDsn = sprintf('pgsql:host=%s;port=%s;dbname=postgres%s', DB_HOST, DB_PORT, $sslSuffix);
                 $setupPdo = new PDO($maintenanceDsn, DB_USER, DB_PASSWORD, $options);
                 $dbIdent = '"' . str_replace('"', '""', DB_NAME) . '"';
                 $setupPdo->exec("CREATE DATABASE {$dbIdent} ENCODING 'UTF8'");

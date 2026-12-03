@@ -62,7 +62,14 @@ function detect_base_url(): string
 
 define('BASE_URL', detect_base_url());
 
-define('UPLOAD_ROOT', APP_ROOT . DIRECTORY_SEPARATOR . 'uploads');
+$__uploadRootEnv = getenv('UPLOAD_ROOT');
+define(
+    'UPLOAD_ROOT',
+    ($__uploadRootEnv !== false && $__uploadRootEnv !== '')
+        ? rtrim($__uploadRootEnv, '\\/')
+        : (APP_ROOT . DIRECTORY_SEPARATOR . 'uploads')
+);
+unset($__uploadRootEnv);
 define('UPLOAD_DATA_DIR', UPLOAD_ROOT . DIRECTORY_SEPARATOR . 'data_dda_2026');
 define('UPLOAD_SURAT_DIR', UPLOAD_ROOT . DIRECTORY_SEPARATOR . 'surat_pengantar');
 define('ASSET_IMG_DIR', APP_ROOT . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'img');

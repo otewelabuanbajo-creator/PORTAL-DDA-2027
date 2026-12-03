@@ -1,0 +1,10 @@
+.git
+.gitignore
+.env
+.vscode
+.idea
+*.log
+uploads/data_dda_2026/*
+uploads/surat_pengantar/*
+!uploads/data_dda_2026/.htaccess
+!uploads/surat_pengantar/.htaccess
