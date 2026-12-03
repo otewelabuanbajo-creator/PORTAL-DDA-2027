@@ -1,0 +1,474 @@
+/* ============================================================================
+   PORTAL DDA 2027 - KOTA DEPOK
+   Editorial Government Statistics Design System (Faithful to Video Reference)
+   ============================================================================ */
+
+:root {
+    --bg-canvas: #edf0f5;
+    --navy-950: #071327;
+    --navy-900: #0b1f3a;
+    --blue-accent: #1d4ed8;
+    --sky-accent: #0284c7;
+    --glass-bg: rgba(255, 255, 255, 0.84);
+    --glass-border: rgba(255, 255, 255, 0.96);
+}
+
+/* Navbar Glassmorphism (Minimal Floating Header) */
+.glass-nav {
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 10px 30px -14px rgba(11, 31, 58, 0.08);
+}
+
+.nav-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.45rem 0.85rem;
+    border-radius: 0.75rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #475569;
+    transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    white-space: nowrap;
+}
+
+.nav-pill:hover {
+    color: #0b1f3a;
+    background: rgba(255, 255, 255, 0.85);
+}
+
+.nav-pill.active {
+    color: #ffffff;
+    background: #0b1f3a;
+    box-shadow: 0 6px 16px -4px rgba(11, 31, 58, 0.25);
+}
+
+.mobile-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 0.95rem;
+    border-radius: 0.85rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #334155;
+    transition: all 0.2s ease;
+}
+
+.mobile-nav-link:hover {
+    background: #f1f5f9;
+    color: #0b1f3a;
+}
+
+.mobile-nav-link.active {
+    background: #0b1f3a;
+    color: #ffffff;
+}
+
+/* ============================================================================
+   HERO STUDIO CANVAS (Matching Reference Video Composition)
+   ============================================================================ */
+.video-hero-canvas {
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(circle at 20% 20%, #f8fafc 0%, #eaedf2 55%, #e2e7ef 100%);
+    min-height: calc(100vh - 76px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+/* Sweeping pastel curved arc behind hero orb & title (signature element from video) */
+.studio-sweep-arc {
+    position: absolute;
+    top: -180px;
+    left: 10%;
+    width: 920px;
+    height: 920px;
+    border-radius: 9999px;
+    border: 155px solid rgba(191, 219, 254, 0.36);
+    pointer-events: none;
+    transition: border-color 0.65s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.studio-sweep-arc-secondary {
+    position: absolute;
+    bottom: -320px;
+    right: -140px;
+    width: 720px;
+    height: 720px;
+    border-radius: 9999px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0) 70%);
+    pointer-events: none;
+}
+
+/* Subtle architectural Depok watermark behind canvas */
+.hero-backdrop-photo {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    opacity: 0.06;
+    filter: grayscale(20%) contrast(1.05);
+    pointer-events: none;
+}
+
+/* Giant Circular Hero Showcase (Top-Left Signature Element from Video) */
+.video-orb-wheel-slot {
+    position: relative;
+    width: 260px;
+    height: 260px;
+    flex-shrink: 0;
+    z-index: 20;
+}
+
+@media (min-width: 768px) {
+    .video-orb-wheel-slot {
+        width: 300px;
+        height: 300px;
+    }
+}
+
+@media (min-width: 1280px) {
+    .video-orb-wheel-slot {
+        width: 350px;
+        height: 350px;
+    }
+}
+
+@media (min-width: 1440px) {
+    .video-orb-wheel-slot {
+        width: 380px;
+        height: 380px;
+    }
+}
+
+.video-orb-stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-origin: 60% -130%;
+    will-change: transform, opacity;
+}
+
+.video-orb-wheel-clone {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 25;
+}
+
+.video-orb-stage.is-wheel-exit {
+    animation: orbWheelExit 0.85s cubic-bezier(0.42, 0, 0.25, 1) forwards;
+}
+
+.video-orb-stage.is-wheel-enter {
+    animation: orbWheelEnter 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.video-orb-outer {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 9999px;
+    padding: 12px;
+    background: linear-gradient(145deg, #ffffff 0%, #dce3ec 100%);
+    box-shadow:
+        0 35px 70px -18px rgba(11, 31, 58, 0.28),
+        0 10px 25px -10px rgba(11, 31, 58, 0.14),
+        inset 0 2px 4px rgba(255, 255, 255, 0.95);
+    transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.video-orb-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 9999px;
+    overflow: hidden;
+    position: relative;
+    background: #0b1f3a;
+}
+
+.video-orb-inner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.video-orb-outer:hover .video-orb-inner img {
+    transform: scale(1.05);
+}
+
+/* Editorial Hero Title (Light top line + Heavy Condensed bottom line) */
+.hero-text-stage {
+    will-change: transform, opacity;
+}
+
+.hero-text-stage.is-wheel-switching {
+    animation: heroTextWheel 0.85s both;
+}
+
+.video-hero-title {
+    font-family: 'Outfit', sans-serif;
+    letter-spacing: -0.02em;
+    line-height: 1.08;
+}
+
+@keyframes orbWheelExit {
+    0% {
+        transform: rotate(0deg) scale(1);
+        opacity: 1;
+    }
+    75% {
+        opacity: 1;
+    }
+    100% {
+        transform: rotate(76deg) scale(0.88);
+        opacity: 0;
+    }
+}
+
+@keyframes orbWheelEnter {
+    0% {
+        transform: rotate(-76deg) scale(0.88);
+        opacity: 0;
+    }
+    18% {
+        opacity: 1;
+    }
+    100% {
+        transform: rotate(0deg) scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes heroTextWheel {
+    0% {
+        transform: translate3d(0, 0, 0);
+        opacity: 1;
+    }
+    32% {
+        transform: translate3d(-18px, -10px, 0);
+        opacity: 0;
+    }
+    48% {
+        transform: translate3d(20px, -10px, 0);
+        opacity: 0;
+    }
+    100% {
+        transform: translate3d(0, 0, 0);
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .video-orb-stage.is-wheel-exit,
+    .video-orb-stage.is-wheel-enter,
+    .hero-text-stage.is-wheel-switching {
+        animation: none !important;
+    }
+}
+
+/* Tall Floating Glass Info Panel (Exact Right Card Silhouette from Video) */
+.video-overview-card {
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.98);
+    border-radius: 2rem;
+    box-shadow:
+        0 30px 64px -20px rgba(11, 31, 58, 0.14),
+        0 4px 16px -4px rgba(11, 31, 58, 0.05);
+}
+
+/* Signature Capsule Pill Accent behind Featured Year "2027" (like 4.9 in video) */
+.featured-stat-badge {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding-top: 0.35rem;
+}
+
+.featured-stat-capsule {
+    position: absolute;
+    top: -4px;
+    left: 24px;
+    width: 44px;
+    height: 62px;
+    border-radius: 9999px;
+    background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+    opacity: 0.22;
+    transition: background 0.45s ease, transform 0.45s ease;
+    pointer-events: none;
+}
+
+.featured-stat-dot {
+    position: absolute;
+    top: 8px;
+    left: 42px;
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    background: #1d4ed8;
+}
+
+/* ============================================================================
+   CAROUSEL CARDS (Exact Elevated Active Card Silhouette from Video)
+   ============================================================================ */
+.video-carousel-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 1.15rem 0.9rem 1.05rem;
+    border-radius: 1.5rem;
+    background: rgba(255, 255, 255, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    transition: all 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+    cursor: pointer;
+}
+
+.video-carousel-card:hover {
+    background: rgba(255, 255, 255, 0.85);
+    transform: translateY(-4px);
+}
+
+.video-carousel-card.is-active {
+    background: #ffffff;
+    border-color: rgba(255, 255, 255, 1);
+    transform: translateY(-10px);
+    box-shadow: 0 24px 48px -14px rgba(11, 31, 58, 0.16);
+}
+
+.video-carousel-orb {
+    width: 3.6rem;
+    height: 3.6rem;
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f1f5f9;
+    color: #0b1f3a;
+    border: 3px solid #ffffff;
+    box-shadow: 0 10px 22px -8px rgba(11, 31, 58, 0.2);
+    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    margin-bottom: 0.75rem;
+}
+
+.video-carousel-card.is-active .video-carousel-orb,
+.video-carousel-card:hover .video-carousel-orb {
+    background: linear-gradient(135deg, #0b1f3a 0%, #1d4ed8 100%);
+    color: #ffffff;
+    transform: scale(1.1);
+}
+
+/* Signature Bottom Floating Pill Dock from Video */
+.video-bottom-dock {
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.98);
+    border-radius: 9999px;
+    box-shadow: 0 16px 36px -12px rgba(11, 31, 58, 0.12);
+}
+
+.dock-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.55rem 0.9rem;
+    border-radius: 9999px;
+    color: #64748b;
+    font-size: 0.75rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.dock-item:hover {
+    color: #0b1f3a;
+    background: #f1f5f9;
+}
+
+.dock-item.is-current {
+    color: #0b1f3a;
+    background: #e2e8f0;
+}
+
+/* ============================================================================
+   CARDS, BADGES, & DROPZONE (Subpages)
+   ============================================================================ */
+.glass-card {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(226, 232, 240, 0.9);
+    border-radius: 1.35rem;
+    box-shadow: 0 12px 30px -14px rgba(15, 23, 42, 0.08);
+}
+
+.agency-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 1.25rem;
+    transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 6px 20px -12px rgba(15, 23, 42, 0.08);
+}
+
+.agency-card:hover {
+    transform: translateY(-4px);
+    border-color: #93c5fd;
+    box-shadow: 0 20px 40px -16px rgba(29, 78, 216, 0.15);
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.28rem 0.7rem;
+    border-radius: 9999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+}
+
+.badge-slate   { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+.badge-blue    { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+.badge-amber   { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+.badge-rose    { background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; }
+.badge-emerald { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+
+.dropzone-area {
+    border: 2px dashed #cbd5e1;
+    border-radius: 1.25rem;
+    background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+    transition: all 0.25s ease;
+}
+
+.dropzone-area.is-dragover {
+    border-color: #1d4ed8;
+    background: #eff6ff;
+    transform: scale(1.005);
+}
+
+.fade-in-up {
+    animation: fadeInUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #f1f5f9; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }

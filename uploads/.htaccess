@@ -1,0 +1,10 @@
+# Blokir seluruh akses HTTP langsung ke folder uploads
+Options -Indexes
+Require all denied
+
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+    php_flag engine off
+</IfModule>
