@@ -1,5 +1,6 @@
 # Keamanan Apache untuk PORTAL DDA 2027
 Options -Indexes
+DirectoryIndex index.html index.php
 
 <IfModule mod_headers.c>
     Header always set X-Content-Type-Options "nosniff"
@@ -7,10 +8,10 @@ Options -Indexes
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
 </IfModule>
 
-<FilesMatch "^(Dockerfile|\.dockerignore|\.env(\..*)?)$">
+<FilesMatch "^(Dockerfile|\.dockerignore|\.env(\..*)?|netlify\.toml|railway\.json|render\.yaml)$">
     Require all denied
 </FilesMatch>
 
-<FilesMatch "\.(sql|md|log|ini|sh|yml|yaml|json)$">
+<FilesMatch "\.(md|log|ini|sh|yml|yaml)$">
     Require all denied
 </FilesMatch>

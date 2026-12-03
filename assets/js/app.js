@@ -3,9 +3,8 @@
  * - Lucide Icons init
  * - Mobile Drawer
  * - Toast Notifications
- * - Copy to Clipboard
- * - Video-Style Hero Carousel Transitions (Rotating Orb + Sliding Typography + Arc Color Shift)
- * - Drag & Drop Multi-File Uploader with XHR Progress
+ * - Copy Google Drive Link to Clipboard
+ * - Editorial Hero Carousel Transitions (Rotating Orb + Sliding Typography + Arc Color Shift)
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -88,12 +87,12 @@ function initCopyButtons() {
         if (!btn) return;
         const text = btn.getAttribute('data-copy-text');
         if (!text) {
-            showToast('Link pengumpulan data belum tersedia.', 'warning');
+            showToast('Tautan Google Drive belum tersedia. Atur tautan pada config/drive_links.php.', 'warning');
             return;
         }
         try {
             await navigator.clipboard.writeText(text);
-            showToast('Link pengumpulan data berhasil disalin.', 'success');
+            showToast('Tautan Google Drive berhasil disalin.', 'success');
         } catch {
             const input = document.createElement('input');
             input.value = text;
@@ -101,13 +100,13 @@ function initCopyButtons() {
             input.select();
             document.execCommand('copy');
             input.remove();
-            showToast('Link pengumpulan data berhasil disalin.', 'success');
+            showToast('Tautan Google Drive berhasil disalin.', 'success');
         }
     });
 }
 
 function initHeroShowcase() {
-    // Info Panel Tabs (Informasi | Progres Live)
+    // Info Panel Tabs (Informasi | Direktori)
     const tabBtns = document.querySelectorAll('[data-panel-tab]');
     const tabPanes = document.querySelectorAll('[data-panel-pane]');
 
@@ -131,7 +130,7 @@ function initHeroShowcase() {
         });
     });
 
-    // Video-Style Hero Carousel Transitions
+    // Editorial Hero Carousel Transitions
     const track = document.getElementById('heroCarouselTrack');
     const prevBtn = document.getElementById('carouselPrevBtn');
     const nextBtn = document.getElementById('carouselNextBtn');
@@ -337,175 +336,4 @@ function initHeroShowcase() {
     }
 
     startAutoplay();
-}
-
-/**
- * Inisialisasi Reusable Multi-File Drag & Drop Uploader dengan Progress Bar Nyata
- */
-function setupPortalUploader(config) {
-    const form = document.getElementById(config.formId);
-    const dropzone = document.getElementById(config.dropzoneId);
-    const fileInput = document.getElementById(config.fileInputId);
-    const pickBtn = document.getElementById(config.pickBtnId);
-    const fileListEl = document.getElementById(config.fileListId);
-    const progressWrap = document.getElementById(config.progressWrapId);
-    const progressBar = document.getElementById(config.progressBarId);
-    const progressText = document.getElementById(config.progressTextId);
-    const submitBtn = document.getElementById(config.submitBtnId);
-
-    if (!form || !dropzone || !fileInput) return;
-
-    let selectedFiles = [];
-
-    const formatBytes = (bytes) => {
-        if (bytes < 1024) return bytes + ' B';
-        if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
-        return (bytes / 1048576).toFixed(2) + ' MB';
-    };
-
-    const renderSelectedFiles = () => {
-        if (!fileListEl) return;
-        fileListEl.innerHTML = '';
-        if (selectedFiles.length === 0) {
-            fileListEl.classList.add('hidden');
-            return;
-        }
-        fileListEl.classList.remove('hidden');
-
-        selectedFiles.forEach((file, idx) => {
-            const ext = file.name.split('.').pop().toUpperCase();
-            const item = document.createElement('div');
-            item.className = 'flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs shadow-sm';
-            item.innerHTML = `
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 font-bold shrink-0">${escapeHtml(ext)}</span>
-                    <span class="font-semibold text-slate-800 truncate">${escapeHtml(file.name)}</span>
-                    <span class="text-slate-400 shrink-0">(${formatBytes(file.size)})</span>
-                </div>
-                <button type="button" data-remove-idx="${idx}" class="text-slate-400 hover:text-rose-600 font-bold px-1.5 py-0.5">✕</button>
-            `;
-            item.querySelector('button').addEventListener('click', () => {
-                selectedFiles.splice(idx, 1);
-                renderSelectedFiles();
-            });
-            fileListEl.appendChild(item);
-        });
-    };
-
-    const addFiles = (files) => {
-        const allowed = config.allowedExts || [];
-        for (const f of files) {
-            const ext = (f.name.split('.').pop() || '').toLowerCase();
-            if (allowed.length && !allowed.includes(ext)) {
-                showToast(`Format .${ext} tidak didukung untuk menu ini.`, 'error');
-                continue;
-            }
-            if (f.size > (config.maxSizeBytes || 25 * 1024 * 1024)) {
-                showToast(`File ${f.name} melebihi batas ukuran maksimum 25 MB.`, 'error');
-                continue;
-            }
-            selectedFiles.push(f);
-        }
-        renderSelectedFiles();
-    };
-
-    if (pickBtn) {
-        pickBtn.addEventListener('click', () => fileInput.click());
-    }
-
-    fileInput.addEventListener('change', () => {
-        if (fileInput.files.length) {
-            addFiles(fileInput.files);
-            fileInput.value = '';
-        }
-    });
-
-    ['dragenter', 'dragover'].forEach((evt) => {
-        dropzone.addEventListener(evt, (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            dropzone.classList.add('is-dragover');
-        });
-    });
-
-    ['dragleave', 'drop'].forEach((evt) => {
-        dropzone.addEventListener(evt, (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            dropzone.classList.remove('is-dragover');
-        });
-    });
-
-    dropzone.addEventListener('drop', (e) => {
-        if (e.dataTransfer?.files?.length) {
-            addFiles(e.dataTransfer.files);
-        }
-    });
-
-    form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        if (selectedFiles.length === 0) {
-            showToast('Silakan pilih atau seret minimal 1 file terlebih dahulu.', 'warning');
-            return;
-        }
-
-        const formData = new FormData(form);
-        formData.delete('files[]');
-        selectedFiles.forEach((f) => formData.append('files[]', f));
-
-        const xhr = new XMLHttpRequest();
-        xhr.open('POST', config.endpoint, true);
-
-        const csrfMeta = document.querySelector('meta[name="csrf-token"]');
-        if (csrfMeta) {
-            xhr.setRequestHeader('X-CSRF-Token', csrfMeta.getAttribute('content'));
-        }
-
-        if (progressWrap) progressWrap.classList.remove('hidden');
-        if (submitBtn) {
-            submitBtn.disabled = true;
-            submitBtn.classList.add('opacity-70', 'cursor-not-allowed');
-        }
-
-        xhr.upload.onprogress = (evt) => {
-            if (evt.lengthComputable && progressBar && progressText) {
-                const pct = Math.round((evt.loaded / evt.total) * 100);
-                progressBar.style.width = pct + '%';
-                progressText.textContent = `Mengunggah... ${pct}%`;
-            }
-        };
-
-        xhr.onload = () => {
-            if (submitBtn) {
-                submitBtn.disabled = false;
-                submitBtn.classList.remove('opacity-70', 'cursor-not-allowed');
-            }
-            try {
-                const res = JSON.parse(xhr.responseText);
-                if (xhr.status >= 200 && xhr.status < 300 && res.success) {
-                    if (progressBar) progressBar.style.width = '100%';
-                    if (progressText) progressText.textContent = 'Upload selesai!';
-                    showToast(res.message || 'Dokumen berhasil diunggah.', 'success');
-                    setTimeout(() => window.location.reload(), 900);
-                } else {
-                    if (progressWrap) progressWrap.classList.add('hidden');
-                    showToast(res.message || 'Gagal mengunggah dokumen.', 'error');
-                }
-            } catch {
-                if (progressWrap) progressWrap.classList.add('hidden');
-                showToast('Respon server tidak valid saat upload.', 'error');
-            }
-        };
-
-        xhr.onerror = () => {
-            if (submitBtn) {
-                submitBtn.disabled = false;
-                submitBtn.classList.remove('opacity-70', 'cursor-not-allowed');
-            }
-            if (progressWrap) progressWrap.classList.add('hidden');
-            showToast('Terjadi gangguan koneksi saat mengunggah file.', 'error');
-        };
-
-        xhr.send(formData);
-    });
 }

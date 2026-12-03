@@ -1,6 +1,8 @@
 <?php
 /**
  * Konfigurasi Utama Aplikasi PORTAL DDA 2027 - KOTA DEPOK
+ * Portal Direktori Dokumen Digital & Monitoring Upload Berbasis Tautan Google Drive
+ * (Tanpa Database & Tanpa Autentikasi Pengguna)
  */
 
 declare(strict_types=1);
@@ -62,79 +64,10 @@ function detect_base_url(): string
 
 define('BASE_URL', detect_base_url());
 
-$__uploadRootEnv = getenv('UPLOAD_ROOT');
-define(
-    'UPLOAD_ROOT',
-    ($__uploadRootEnv !== false && $__uploadRootEnv !== '')
-        ? rtrim($__uploadRootEnv, '\\/')
-        : (APP_ROOT . DIRECTORY_SEPARATOR . 'uploads')
-);
-unset($__uploadRootEnv);
-define('UPLOAD_DATA_DIR', UPLOAD_ROOT . DIRECTORY_SEPARATOR . 'data_dda_2026');
-define('UPLOAD_SURAT_DIR', UPLOAD_ROOT . DIRECTORY_SEPARATOR . 'surat_pengantar');
-define('ASSET_IMG_DIR', APP_ROOT . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'img');
-
-define('MAX_UPLOAD_SIZE', 25 * 1024 * 1024); // 25 MB per file
-
-define('ALLOWED_DATA_EXTENSIONS', [
-    'xlsx' => [
-        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        'application/zip',
-        'application/octet-stream',
-    ],
-    'xls' => [
-        'application/vnd.ms-excel',
-        'application/octet-stream',
-        'application/cdfv2',
-    ],
-    'csv' => [
-        'text/csv',
-        'text/plain',
-        'application/csv',
-        'application/vnd.ms-excel',
-    ],
-    'pdf' => [
-        'application/pdf',
-    ],
-    'docx' => [
-        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-        'application/zip',
-        'application/octet-stream',
-    ],
-    'doc' => [
-        'application/msword',
-        'application/octet-stream',
-        'application/cdfv2',
-    ],
-    'zip' => [
-        'application/zip',
-        'application/x-zip-compressed',
-        'application/octet-stream',
-    ],
-]);
-
-define('ALLOWED_SURAT_EXTENSIONS', [
-    'pdf' => ['application/pdf'],
-    'docx' => [
-        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-        'application/zip',
-        'application/octet-stream',
-    ],
-    'doc' => [
-        'application/msword',
-        'application/octet-stream',
-        'application/cdfv2',
-    ],
-]);
-
-define('ALLOWED_IMAGE_EXTENSIONS', [
-    'png'  => ['image/png'],
-    'jpg'  => ['image/jpeg'],
-    'jpeg' => ['image/jpeg'],
-    'webp' => ['image/webp'],
-]);
-
-define('STATUS_PENGUMPULAN_LIST', [
+/**
+ * Daftar status standar untuk Monitoring Upload (tanpa database).
+ */
+define('STATUS_UPLOAD_LIST', [
     'Belum Mengirim',
     'Sudah Mengirim',
     'Dalam Pemeriksaan',
@@ -142,7 +75,7 @@ define('STATUS_PENGUMPULAN_LIST', [
     'Lengkap',
 ]);
 
-define('STATUS_DOKUMEN_LIST', [
+define('STATUS_SURAT_LIST', [
     'Belum Diupload',
     'Sudah Diupload',
     'Dalam Pemeriksaan',
@@ -150,9 +83,28 @@ define('STATUS_DOKUMEN_LIST', [
     'Lengkap',
 ]);
 
-define('STATUS_VERIFIKASI_LIST', [
-    'Sudah Diupload',
-    'Dalam Pemeriksaan',
-    'Perlu Perbaikan',
-    'Lengkap',
+/**
+ * Pengaturan Identitas & Teks Portal (Dapat diperbarui langsung tanpa database).
+ */
+define('PORTAL_SETTINGS', [
+    'app_name'               => 'PORTAL DDA 2027 – KOTA DEPOK',
+    'tagline'                => 'Kolaborasi Data, Mewujudkan Statistik Kota Depok yang Berkualitas',
+    'logo_path'              => 'assets/img/logo-bps.png',
+    'hero_image_path'        => 'assets/img/depok-hero.jpg',
+    'hero_label'             => 'BADAN PUSAT STATISTIK KOTA DEPOK',
+    'hero_title'             => 'KOTA DEPOK DALAM ANGKA 2027',
+    'hero_subtitle'          => 'Portal Direktori Dokumen & Monitoring Upload Google Drive',
+    'hero_description'       => 'Pusat informasi, akses folder Google Drive perangkat daerah, dan pemantauan progres upload penyusunan publikasi Kota Depok Dalam Angka 2027 tanpa perlu login.',
+    'tahun_publikasi'        => '2027',
+    'tahun_data'             => '2026',
+    'instansi_penyelenggara' => 'BPS Kota Depok',
+    'jenis_kegiatan'         => 'Direktori Google Drive & Monitoring Upload Sektoral',
+    'status_kegiatan'        => 'Sedang Berlangsung',
+    'periode_kegiatan'       => 'Desember 2026 – Februari 2027',
+    'show_carousel'          => '1',
+    'show_info_panel'        => '1',
+    'contact_address'        => 'Jl. Boulevard Grand Depok City, Kota Depok, Jawa Barat 16413',
+    'contact_phone'          => '(021) 7710370',
+    'contact_email'          => 'bps3276@bps.go.id',
+    'contact_website'        => 'https://depokkota.bps.go.id',
 ]);

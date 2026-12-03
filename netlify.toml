@@ -1,0 +1,33 @@
+[build]
+  publish = "."
+
+[functions]
+  directory = "netlify/functions"
+  included_files = ["config/drive_links.json"]
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+[[redirects]]
+  from = "/index.php"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/modules/instansi/index.php"
+  to = "/modules/instansi/index.html"
+  status = 301
+
+[[redirects]]
+  from = "/modules/monitoring/index.php"
+  to = "/modules/monitoring/index.html"
+  status = 301
+
+[[redirects]]
+  from = "/modules/panduan/index.php"
+  to = "/modules/panduan/index.html"
+  status = 301

@@ -4,7 +4,8 @@
  */
 
 declare(strict_types=1);
-$settings = $settings ?? get_settings();
+$settings     = $settings ?? get_settings();
+$rootDriveUrl = $rootDriveUrl ?? get_root_drive_url();
 ?>
 </main>
 
@@ -25,7 +26,7 @@ $settings = $settings ?? get_settings();
                 </p>
                 <div class="mt-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 text-xs font-medium text-slate-700">
                     <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    Status Kegiatan: <strong class="text-navy-900"><?= e($settings['status_kegiatan']) ?></strong>
+                    Penyimpanan Dokumen: <strong class="text-navy-900">Google Drive Terintegrasi</strong>
                 </div>
             </div>
 
@@ -33,12 +34,20 @@ $settings = $settings ?? get_settings();
                 <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Navigasi Portal</h4>
                 <ul class="grid grid-cols-2 gap-y-2 gap-x-4 text-sm text-slate-600">
                     <li><a href="<?= e(url('index.php')) ?>" class="hover:text-blue-700 transition-colors">Beranda</a></li>
-                    <li><a href="<?= e(url('modules/instansi/index.php')) ?>" class="hover:text-blue-700 transition-colors">Perangkat Daerah</a></li>
-                    <li><a href="<?= e(url('modules/upload_data/index.php')) ?>" class="hover:text-blue-700 transition-colors">Upload Data 2026</a></li>
-                    <li><a href="<?= e(url('modules/surat_pengantar/index.php')) ?>" class="hover:text-blue-700 transition-colors">Surat Pengantar</a></li>
-                    <li><a href="<?= e(url('modules/monitoring/index.php')) ?>" class="hover:text-blue-700 transition-colors">Monitoring Data</a></li>
-                    <li><a href="<?= e(url('modules/panduan/index.php')) ?>" class="hover:text-blue-700 transition-colors">Panduan Pengisian</a></li>
+                    <li><a href="<?= e(url('modules/instansi/index.php')) ?>" class="hover:text-blue-700 transition-colors">Daftar Instansi</a></li>
+                    <li><a href="<?= e(url('modules/monitoring/index.php')) ?>" class="hover:text-blue-700 transition-colors">Monitoring Upload</a></li>
+                    <li><a href="<?= e(url('modules/panduan/index.php')) ?>" class="hover:text-blue-700 transition-colors">Panduan Akses</a></li>
                 </ul>
+                <?php if ($rootDriveUrl !== ''): ?>
+                    <div class="mt-4">
+                        <a href="<?= e($rootDriveUrl) ?>" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center gap-1.5 text-xs font-bold text-blue-700 hover:text-navy-900 transition-colors">
+                            <i data-lucide="hard-drive" class="w-3.5 h-3.5"></i>
+                            <span>Buka Folder Utama Google Drive</span>
+                            <i data-lucide="external-link" class="w-3 h-3"></i>
+                        </a>
+                    </div>
+                <?php endif; ?>
             </div>
 
             <div class="md:col-span-3">
@@ -67,7 +76,7 @@ $settings = $settings ?? get_settings();
         </div>
 
         <div class="mt-8 pt-6 border-t border-slate-200/70 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-            <span>&copy; <?= date('Y') ?> <?= e($settings['instansi_penyelenggara']) ?>. Penyusunan Publikasi Kota Depok Dalam Angka <?= e($settings['tahun_publikasi']) ?>.</span>
+            <span>&copy; <?= date('Y') ?> <?= e($settings['instansi_penyelenggara']) ?>. Direktori Dokumen Kota Depok Dalam Angka <?= e($settings['tahun_publikasi']) ?>.</span>
             <span>Periode Kegiatan: <?= e($settings['periode_kegiatan']) ?></span>
         </div>
     </div>
@@ -76,6 +85,6 @@ $settings = $settings ?? get_settings();
 <!-- Global Toast Container -->
 <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-<script src="<?= e(url('assets/js/app.js')) ?>?v=202705"></script>
+<script src="<?= e(url('assets/js/app.js')) ?>?v=202707"></script>
 </body>
 </html>

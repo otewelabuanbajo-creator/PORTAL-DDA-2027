@@ -3,7 +3,7 @@
  * Header & Navigasi Utama PORTAL DDA 2027 - KOTA DEPOK
  * Variabel opsional sebelum include:
  *   $pageTitle (string)
- *   $activeNav (string): beranda | instansi | upload_data | surat_pengantar | monitoring | panduan | admin
+ *   $activeNav (string): beranda | instansi | monitoring | panduan
  *   $isLanding (bool)
  */
 
@@ -11,23 +11,19 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/helpers.php';
 
-init_secure_session();
 send_security_headers();
 
-$settings   = $settings ?? get_settings();
-$pageTitle  = $pageTitle ?? $settings['app_name'];
-$activeNav  = $activeNav ?? 'beranda';
-$isLanding  = $isLanding ?? false;
-$adminUser  = current_admin();
-$flashes    = pull_flashes();
-$csrfToken  = csrf_token();
+$settings     = $settings ?? get_settings();
+$pageTitle    = $pageTitle ?? $settings['app_name'];
+$activeNav    = $activeNav ?? 'beranda';
+$isLanding    = $isLanding ?? false;
+$rootDriveUrl = get_root_drive_url();
 ?>
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="<?= e($csrfToken) ?>">
     <title><?= e($pageTitle) ?> — <?= e($settings['app_name']) ?></title>
     <meta name="description" content="<?= e($settings['tagline']) ?>">
     <link rel="icon" type="image/png" href="<?= e(url($settings['logo_path'])) ?>">
@@ -70,7 +66,7 @@ $csrfToken  = csrf_token();
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 
     <!-- Custom Editorial Styles -->
-    <link rel="stylesheet" href="<?= e(url('assets/css/app.css')) ?>?v=202705">
+    <link rel="stylesheet" href="<?= e(url('assets/css/app.css')) ?>?v=202707">
 </head>
 <body class="bg-[#EDF0F5] text-slate-800 font-sans antialiased selection:bg-blue-600 selection:text-white min-h-screen flex flex-col">
 
@@ -89,45 +85,42 @@ $csrfToken  = csrf_token();
                 </div>
             </a>
 
-            <!-- Desktop Navigation (7 Menu) -->
-            <div class="hidden xl:flex items-center gap-1">
+            <!-- Desktop Navigation -->
+            <div class="hidden lg:flex items-center gap-1.5">
                 <a href="<?= e(url('index.php')) ?>" class="nav-pill <?= $activeNav === 'beranda' ? 'active' : '' ?>">
                     Beranda
                 </a>
                 <a href="<?= e(url('modules/instansi/index.php')) ?>" class="nav-pill <?= $activeNav === 'instansi' ? 'active' : '' ?>">
-                    Daftar Perangkat Daerah
-                </a>
-                <a href="<?= e(url('modules/upload_data/index.php')) ?>" class="nav-pill <?= $activeNav === 'upload_data' ? 'active' : '' ?>">
-                    Upload Data DDA 2026
-                </a>
-                <a href="<?= e(url('modules/surat_pengantar/index.php')) ?>" class="nav-pill <?= $activeNav === 'surat_pengantar' ? 'active' : '' ?>">
-                    Surat Pengantar
+                    Daftar Instansi
                 </a>
                 <a href="<?= e(url('modules/monitoring/index.php')) ?>" class="nav-pill <?= $activeNav === 'monitoring' ? 'active' : '' ?>">
-                    Monitoring
+                    Monitoring Upload
                 </a>
                 <a href="<?= e(url('modules/panduan/index.php')) ?>" class="nav-pill <?= $activeNav === 'panduan' ? 'active' : '' ?>">
-                    Panduan Pengisian
+                    Panduan
                 </a>
             </div>
 
             <!-- Right Actions -->
             <div class="flex items-center gap-2.5">
-                <?php if ($adminUser): ?>
-                    <a href="<?= e(url('modules/admin/index.php')) ?>" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-navy-900 text-white hover:bg-blue-700 transition-colors shadow-sm <?= $activeNav === 'admin' ? 'ring-2 ring-blue-400 ring-offset-2' : '' ?>">
-                        <i data-lucide="shield-check" class="w-4 h-4"></i>
-                        <span>Panel Admin</span>
+                <?php if ($rootDriveUrl !== ''): ?>
+                    <a href="<?= e($rootDriveUrl) ?>" target="_blank" rel="noopener noreferrer"
+                       class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-navy-900 text-white hover:bg-blue-700 transition-colors shadow-sm">
+                        <i data-lucide="hard-drive" class="w-4 h-4"></i>
+                        <span>Buka Google Drive</span>
+                        <i data-lucide="external-link" class="w-3.5 h-3.5 opacity-80"></i>
                     </a>
                 <?php else: ?>
-                    <a href="<?= e(url('modules/admin/login.php')) ?>" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-white text-navy-900 border border-slate-200 hover:border-blue-500 hover:text-blue-700 transition-all shadow-sm <?= $activeNav === 'admin' ? 'ring-2 ring-blue-500' : '' ?>">
-                        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-                        <span>Login Administrator</span>
+                    <a href="<?= e(url('modules/monitoring/index.php')) ?>"
+                       class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-navy-900 text-white hover:bg-blue-700 transition-colors shadow-sm">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                        <span>Monitoring Upload</span>
                     </a>
                 <?php endif; ?>
 
                 <!-- Mobile/Tablet Drawer Toggle -->
                 <button type="button" id="mobileMenuBtn" aria-label="Buka Menu Navigasi"
-                        class="xl:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors">
+                        class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors">
                     <i data-lucide="menu" class="w-5 h-5"></i>
                 </button>
             </div>
@@ -135,7 +128,7 @@ $csrfToken  = csrf_token();
     </div>
 
     <!-- Mobile / Tablet Navigation Drawer -->
-    <div id="mobileDrawer" class="xl:hidden hidden fixed inset-0 z-50">
+    <div id="mobileDrawer" class="lg:hidden hidden fixed inset-0 z-50">
         <div class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm" id="mobileDrawerBackdrop"></div>
         <div class="fixed right-0 top-0 bottom-0 w-80 max-w-[85vw] bg-white shadow-2xl p-6 flex flex-col justify-between overflow-y-auto">
             <div>
@@ -157,31 +150,25 @@ $csrfToken  = csrf_token();
                         <i data-lucide="home" class="w-4 h-4"></i> Beranda
                     </a>
                     <a href="<?= e(url('modules/instansi/index.php')) ?>" class="mobile-nav-link <?= $activeNav === 'instansi' ? 'active' : '' ?>">
-                        <i data-lucide="building-2" class="w-4 h-4"></i> Daftar Perangkat Daerah
-                    </a>
-                    <a href="<?= e(url('modules/upload_data/index.php')) ?>" class="mobile-nav-link <?= $activeNav === 'upload_data' ? 'active' : '' ?>">
-                        <i data-lucide="cloud-upload" class="w-4 h-4"></i> Upload Data DDA 2026
-                    </a>
-                    <a href="<?= e(url('modules/surat_pengantar/index.php')) ?>" class="mobile-nav-link <?= $activeNav === 'surat_pengantar' ? 'active' : '' ?>">
-                        <i data-lucide="file-check-2" class="w-4 h-4"></i> Upload Surat Pengantar Data Siap Rilis
+                        <i data-lucide="building-2" class="w-4 h-4"></i> Daftar Instansi
                     </a>
                     <a href="<?= e(url('modules/monitoring/index.php')) ?>" class="mobile-nav-link <?= $activeNav === 'monitoring' ? 'active' : '' ?>">
-                        <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Monitoring Pengumpulan Data
+                        <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Monitoring Upload
                     </a>
                     <a href="<?= e(url('modules/panduan/index.php')) ?>" class="mobile-nav-link <?= $activeNav === 'panduan' ? 'active' : '' ?>">
-                        <i data-lucide="book-open-check" class="w-4 h-4"></i> Panduan Pengisian
+                        <i data-lucide="book-open-check" class="w-4 h-4"></i> Panduan
                     </a>
-                    <div class="pt-3 mt-3 border-t border-slate-100">
-                        <?php if ($adminUser): ?>
-                            <a href="<?= e(url('modules/admin/index.php')) ?>" class="mobile-nav-link active">
-                                <i data-lucide="shield-check" class="w-4 h-4"></i> Panel Administrator
+
+                    <?php if ($rootDriveUrl !== ''): ?>
+                        <div class="pt-3 mt-3 border-t border-slate-100">
+                            <a href="<?= e($rootDriveUrl) ?>" target="_blank" rel="noopener noreferrer" class="mobile-nav-link active justify-between">
+                                <span class="inline-flex items-center gap-3">
+                                    <i data-lucide="hard-drive" class="w-4 h-4"></i> Google Drive Utama
+                                </span>
+                                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
                             </a>
-                        <?php else: ?>
-                            <a href="<?= e(url('modules/admin/login.php')) ?>" class="mobile-nav-link <?= $activeNav === 'admin' ? 'active' : '' ?>">
-                                <i data-lucide="lock" class="w-4 h-4"></i> Login Administrator
-                            </a>
-                        <?php endif; ?>
-                    </div>
+                        </div>
+                    <?php endif; ?>
                 </div>
             </div>
 
@@ -192,26 +179,5 @@ $csrfToken  = csrf_token();
         </div>
     </div>
 </header>
-
-<?php if (!empty($flashes)): ?>
-    <div class="max-w-[1400px] mx-auto w-full px-4 sm:px-6 lg:px-8 mt-4 space-y-2">
-        <?php foreach ($flashes as $f): ?>
-            <?php
-            $cls = match ($f['type']) {
-                'success' => 'bg-emerald-50 border-emerald-200 text-emerald-800',
-                'error'   => 'bg-rose-50 border-rose-200 text-rose-800',
-                'warning' => 'bg-amber-50 border-amber-200 text-amber-800',
-                default   => 'bg-blue-50 border-blue-200 text-blue-800',
-            };
-            ?>
-            <div class="rounded-xl border px-4 py-3 text-sm font-medium flex items-center justify-between gap-3 shadow-sm <?= $cls ?>" data-auto-dismiss>
-                <span><?= e($f['message']) ?></span>
-                <button type="button" onclick="this.parentElement.remove()" class="opacity-60 hover:opacity-100">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-        <?php endforeach; ?>
-    </div>
-<?php endif; ?>
 
 <main class="flex-1">

@@ -1,61 +1,27 @@
-# Panduan Deploy PORTAL DDA 2027 (Docker + PostgreSQL + Persistent Upload)
+# Panduan Deploy PORTAL DDA 2027 (Netlify, XAMPP, & Docker)
 
-Proyek ini telah disiapkan untuk deploy berbasis **Docker (PHP 8.3 + Apache + `pdo_pgsql`)** agar seluruh fitur—termasuk upload berkas ke disk lokal (`uploads/`), proteksi `.htaccess`, session login admin, dan database PostgreSQL—berjalan tanpa perlu merombak kode aplikasi.
-
----
-
-## Ringkasan File Konfigurasi Deploy
-- `Dockerfile` — Image PHP 8.3 Apache + ekstensi `pdo_pgsql` / `pgsql`, batas upload `32M` / `64M`, serta `AllowOverride All` untuk `.htaccess`.
-- `docker-entrypoint.sh` — Menyesuaikan port dinamis `${PORT:-80}`, membuat ulang struktur & proteksi `.htaccess` di folder `uploads/` saat persistent volume baru dipasang, lalu menjalankan Apache.
-- `health.php` — Endpoint healthcheck ringan (`/health.php` mengembalikan `{"status":"ok"}`).
-- `render.yaml` — Blueprint untuk **Render** (Docker Web Service + Persistent Disk + PostgreSQL).
-- `railway.json` — Konfigurasi build & healthcheck untuk **Railway**.
-- `docker-compose.yml` & `.env.example` — Konfigurasi siap pakai untuk **VPS / Docker lokal**.
-
-> **Catatan Database Otomatis:** Skema dan data awal (`database/portal_dda_2027.sql`) akan dibuat otomatis pada kunjungan pertama ke aplikasi atau `/test_db.php` selama koneksi PostgreSQL sudah terkonfigurasi.
+Website ini kini dibangun sebagai **portal statis (`index.html`) + Serverless Function (`netlify/functions/check-drive.js`)** tanpa database dan tanpa login, sehingga dapat langsung di-deploy ke **Netlify** maupun dijalankan di **Apache/XAMPP** dan **Docker**.
 
 ---
 
-## Opsi 1: Deploy ke Railway (Docker + Volume + PostgreSQL)
+## Opsi 1: Deploy ke Netlify (Direkomendasikan — Gratis)
 
-1. Push perubahan repo ini ke GitHub (`main`).
-2. Buka [Railway](https://railway.com) -> **New Project** -> **Deploy from GitHub repo** -> pilih `PORTAL-DDA-2027`.
-   - Railway otomatis membaca `Dockerfile` dan `railway.json`.
-3. Di project yang sama, klik **+ New** -> **Database** -> **Add PostgreSQL**.
-4. Masuk ke service **PORTAL-DDA-2027** -> tab **Variables** -> tambahkan:
-   - `DATABASE_URL` = `${{Postgres.DATABASE_URL}}`
-5. Masuk ke tab **Settings** / **Volumes** -> **Add Volume**:
-   - **Mount Path:** `/var/www/html/uploads`
-6. Generate domain publik di **Settings -> Networking -> Generate Domain**, lalu buka `/test_db.php` untuk verifikasi koneksi database.
+1. Push seluruh perubahan repo ini ke GitHub (`main`).
+2. Buka [Netlify](https://app.netlify.com) -> **Add new site** -> **Import an existing project** -> pilih repo GitHub Anda.
+3. Pada pengaturan build Netlify (sudah otomatis dibaca dari `netlify.toml`):
+   - **Build command:** *(kosongkan)*
+   - **Publish directory:** `.`
+   - **Functions directory:** `netlify/functions`
+4. Klik **Deploy site**.
+5. Setelah live:
+   - Halaman utama `/` otomatis memuat `index.html`.
+   - Endpoint `/.netlify/functions/check-drive` otomatis memantau isi folder Google Drive & Spreadsheet berdasarkan `config/drive_links.json`.
 
----
-
-## Opsi 2: Deploy ke Render (Blueprint `render.yaml`)
-
-1. Push perubahan repo ini ke GitHub (`main`).
-2. Buka [Render](https://render.com) -> **New +** -> **Blueprint** -> hubungkan repo `PORTAL-DDA-2027`.
-3. Render akan otomatis membaca `render.yaml` untuk membuat:
-   - Web service Docker `portal-dda-2027` dengan persistent disk di `/var/www/html/uploads` (memerlukan paket `starter` karena persistent disk di Render tidak tersedia di paket gratis).
-   - Database PostgreSQL `portal-dda-db` dengan `DATABASE_URL` terhubung otomatis.
-4. Setelah status **Live**, buka `https://<nama-app>.onrender.com/test_db.php` untuk memastikan seluruh 6 tabel terbentuk.
+> **Penting:** Jika Anda men-deploy ke Netlify dengan cara drag-and-drop folder (bukan via Git), Netlify Functions tidak selalu ter-deploy; gunakan **Import from GitHub** atau Netlify CLI (`netlify deploy --prod`) agar fungsi `netlify/functions/check-drive.js` aktif.
 
 ---
 
-## Opsi 3: Deploy ke VPS / Server Sendiri (Docker Compose)
+## Opsi 2: Deploy ke Railway / Render / VPS (Docker)
 
-1. Salin `.env.example` menjadi `.env` dan ubah `DB_PASSWORD`:
-   ```bash
-   cp .env.example .env
-   ```
-2. Jalankan container aplikasi dan PostgreSQL:
-   ```bash
-   docker compose up -d --build
-   ```
-3. Akses aplikasi di `http://<IP-SERVER>:8080/` (atau pasang reverse proxy Nginx/Caddy dengan HTTPS di depannya; `includes/security.php` sudah mendukung header `X-Forwarded-Proto`).
-
----
-
-## Verifikasi Pasca-Deploy
-1. Cek `/health.php` -> harus merespons `{"status":"ok"}`.
-2. Cek `/test_db.php` -> pastikan seluruh 6 tabel (`users`, `instansi`, `data_uploads`, `surat_pengantar`, `website_settings`, `activity_logs`) berstatus ada.
-3. Login ke `/modules/admin/login.php` dengan akun bawaan (`admin` / `Admin@Depok2027`), lalu **segera ubah password** melalui tab **E. Keamanan & Log**.
+1. Push repo ke GitHub atau jalankan `docker compose up -d --build`.
+2. Apache di dalam container akan menyajikan `index.html` dan endpoint `api/check-drive.php`.

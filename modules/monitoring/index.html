@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitoring Upload — PORTAL DDA 2027 – KOTA DEPOK</title>
+    <meta name="description" content="Monitoring Upload Google Drive dan Spreadsheet Kota Depok Dalam Angka 2027">
+    <link rel="icon" type="image/png" href="../../assets/img/logo-bps.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Outfit', 'sans-serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: { 950: '#071327', 900: '#0B1F3A', 800: '#132D52' },
+                        bps: { blue: '#1D4ED8', sky: '#0284C7', emerald: '#059669', amber: '#D97706' }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="../../assets/css/app.css?v=202708">
+</head>
+<body data-base-path="../../" data-page="monitoring" class="bg-[#EDF0F5] text-slate-800 font-sans antialiased selection:bg-blue-600 selection:text-white min-h-screen flex flex-col">
+
+<header class="sticky top-0 z-40 w-full transition-all duration-300" id="mainHeader">
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 pt-3">
+        <nav class="glass-nav rounded-2xl px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+            <a href="../../index.html" class="flex items-center gap-3 shrink-0 group">
+                <div class="w-10 h-10 rounded-xl bg-white shadow-sm border border-slate-200/80 flex items-center justify-center p-1.5 group-hover:scale-105 transition-transform">
+                    <img src="../../assets/img/logo-bps.png" alt="Logo BPS Kota Depok" class="w-full h-full object-contain">
+                </div>
+                <div class="leading-tight">
+                    <span class="block text-[10px] font-bold tracking-[0.18em] uppercase text-blue-700">BPS Kota Depok</span>
+                    <span class="block font-display font-bold text-sm sm:text-base tracking-tight text-navy-900">PORTAL DDA 2027</span>
+                </div>
+            </a>
+
+            <div class="hidden lg:flex items-center gap-1.5">
+                <a href="../../index.html" class="nav-pill">Beranda</a>
+                <a href="../instansi/index.html" class="nav-pill">Daftar Instansi</a>
+                <a href="../monitoring/index.html" class="nav-pill active">Monitoring Upload</a>
+                <a href="../panduan/index.html" class="nav-pill">Panduan</a>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+                <a href="#" target="_blank" rel="noopener noreferrer" data-root-drive-link
+                   class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-navy-900 text-white hover:bg-blue-700 transition-colors shadow-sm">
+                    <i data-lucide="hard-drive" class="w-4 h-4"></i>
+                    <span>Buka Google Drive</span>
+                    <i data-lucide="external-link" class="w-3.5 h-3.5 opacity-80"></i>
+                </a>
+                <button type="button" id="mobileMenuBtn" aria-label="Buka Menu Navigasi"
+                        class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <div id="mobileDrawer" class="lg:hidden hidden fixed inset-0 z-50">
+        <div class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm" id="mobileDrawerBackdrop"></div>
+        <div class="fixed right-0 top-0 bottom-0 w-80 max-w-[85vw] bg-white shadow-2xl p-6 flex flex-col justify-between overflow-y-auto">
+            <div>
+                <div class="flex items-center justify-between pb-5 border-b border-slate-100">
+                    <div class="flex items-center gap-2.5">
+                        <img src="../../assets/img/logo-bps.png" alt="Logo BPS" class="w-8 h-8 object-contain">
+                        <div>
+                            <div class="text-[10px] font-bold uppercase tracking-widest text-blue-700">BPS Kota Depok</div>
+                            <div class="font-display font-bold text-sm text-navy-900">PORTAL DDA 2027</div>
+                        </div>
+                    </div>
+                    <button type="button" id="mobileDrawerClose" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <div class="mt-5 space-y-1.5">
+                    <a href="../../index.html" class="mobile-nav-link"><i data-lucide="home" class="w-4 h-4"></i> Beranda</a>
+                    <a href="../instansi/index.html" class="mobile-nav-link"><i data-lucide="building-2" class="w-4 h-4"></i> Daftar Instansi</a>
+                    <a href="../monitoring/index.html" class="mobile-nav-link active"><i data-lucide="bar-chart-3" class="w-4 h-4"></i> Monitoring Upload</a>
+                    <a href="../panduan/index.html" class="mobile-nav-link"><i data-lucide="book-open-check" class="w-4 h-4"></i> Panduan</a>
+                    <div class="pt-3 mt-3 border-t border-slate-100">
+                        <a href="#" target="_blank" rel="noopener noreferrer" data-root-drive-link class="mobile-nav-link active justify-between">
+                            <span class="inline-flex items-center gap-3"><i data-lucide="hard-drive" class="w-4 h-4"></i> Google Drive Utama</span>
+                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="pt-6 border-t border-slate-100 text-xs text-slate-500">
+                <p class="font-semibold text-slate-700" data-setting="instansi_penyelenggara">BPS Kota Depok</p>
+                <p class="mt-1" data-setting="tagline">Kolaborasi Data, Mewujudkan Statistik Kota Depok yang Berkualitas</p>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main class="flex-1">
+    <section class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-8 fade-in-up">
+        <!-- Header -->
+        <div class="glass-card p-6 sm:p-8 mb-6">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-[11px] font-bold uppercase tracking-wider mb-2.5">
+                        <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>
+                        <span>Monitoring Folder Google Drive &amp; Spreadsheet</span>
+                    </div>
+                    <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-navy-900 tracking-tight">
+                        MONITORING UPLOAD DOKUMEN DDA 2027
+                    </h1>
+                    <p id="monSubtitle" class="mt-2 text-sm text-slate-600 max-w-3xl">
+                        Memuat data monitoring folder Google Drive &amp; Spreadsheet perangkat daerah...
+                    </p>
+                </div>
+                <div class="flex flex-wrap gap-2.5 shrink-0">
+                    <button type="button" id="syncDriveBtn"
+                            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-xs sm:text-sm font-semibold transition-colors">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i> Sinkronkan Sekarang
+                    </button>
+                    <a href="../instansi/index.html"
+                       class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-navy-900 border border-slate-200 text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+                        <i data-lucide="building-2" class="w-4 h-4 text-blue-700"></i> Daftar Instansi
+                    </a>
+                    <a href="#" target="_blank" rel="noopener noreferrer" data-root-drive-link
+                       class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+                        <i data-lucide="hard-drive" class="w-4 h-4"></i>
+                        <span>Google Drive Utama</span>
+                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6 Kartu Statistik Utama -->
+        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4 mb-6">
+            <div class="glass-card p-4 sm:p-5">
+                <div class="text-xs font-semibold text-slate-500">Total Instansi</div>
+                <div id="monTotalInstansi" class="font-display font-black text-3xl text-navy-900 mt-1">19</div>
+                <div class="text-[11px] text-slate-400 mt-1">Sumber Data DDA</div>
+            </div>
+
+            <div class="glass-card p-4 sm:p-5">
+                <div class="text-xs font-semibold text-slate-500">Sudah Upload Drive</div>
+                <div id="monSudahMengirim" class="font-display font-black text-3xl text-blue-700 mt-1">0</div>
+                <div id="monPersenPartisipasi" class="text-[11px] text-blue-600 font-semibold mt-1">0% partisipasi</div>
+            </div>
+
+            <div class="glass-card p-4 sm:p-5">
+                <div class="text-xs font-semibold text-slate-500">Belum Upload Drive</div>
+                <div id="monBelumMengirim" class="font-display font-black text-3xl text-slate-600 mt-1">19</div>
+                <div class="text-[11px] text-slate-400 mt-1">Folder masih kosong</div>
+            </div>
+
+            <div class="glass-card p-4 sm:p-5">
+                <div class="text-xs font-semibold text-slate-500">Link Spreadsheet</div>
+                <div id="monSudahSpreadsheet" class="font-display font-black text-3xl text-emerald-700 mt-1">0</div>
+                <div class="text-[11px] text-emerald-600 font-semibold mt-1">Tautan sheet terisi</div>
+            </div>
+
+            <div class="glass-card p-4 sm:p-5">
+                <div class="text-xs font-semibold text-slate-500">Dokumen di Drive</div>
+                <div id="monTotalDokumen" class="font-display font-black text-3xl text-sky-700 mt-1">0</div>
+                <div class="text-[11px] text-slate-400 mt-1">Total file terdeteksi</div>
+            </div>
+
+            <div class="glass-card p-4 sm:p-5">
+                <div class="text-xs font-semibold text-slate-500">Surat Pengantar</div>
+                <div id="monSudahSurat" class="font-display font-black text-3xl text-amber-600 mt-1">0</div>
+                <div class="text-[11px] text-slate-400 mt-1">Terdeteksi / tercatat</div>
+            </div>
+        </div>
+
+        <!-- Progress Bar Kelengkapan Upload -->
+        <div class="glass-card p-6 mb-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                <div>
+                    <h2 class="font-display font-bold text-base text-navy-900">Progres Partisipasi Upload Instansi</h2>
+                    <p id="monProgressSubtitle" class="text-xs text-slate-500">Persentase instansi yang telah mengunggah dokumen pada folder Google Drive masing-masing.</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span id="monBadgeTerkirim" class="px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold">Upload Drive: 0%</span>
+                    <span id="monBadgeLengkap" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">Lengkap: 0%</span>
+                </div>
+            </div>
+            <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                <div id="monProgressBar" class="h-full bg-gradient-to-r from-blue-600 to-emerald-500 rounded-full transition-all duration-700" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+            <div class="lg:col-span-5 glass-card p-6">
+                <h2 class="font-display font-bold text-base text-navy-900 mb-1">Distribusi Status Upload</h2>
+                <p class="text-xs text-slate-500 mb-4">Proporsi status pengumpulan dokumen dari 19 instansi.</p>
+                <div class="h-64 relative">
+                    <canvas id="statusDoughnutChart"></canvas>
+                </div>
+            </div>
+
+            <div class="lg:col-span-7 glass-card p-6">
+                <h2 class="font-display font-bold text-base text-navy-900 mb-1">Rekap Upload per Sektor Instansi</h2>
+                <p class="text-xs text-slate-500 mb-4">Perbandingan instansi yang sudah dan belum mengunggah dokumen menurut kelompok sektor.</p>
+                <div class="h-64 relative">
+                    <canvas id="sectorBarChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabel Monitoring Upload Per Instansi -->
+        <div class="glass-card p-6">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+                <div>
+                    <h2 class="font-display font-bold text-lg text-navy-900">Rincian Monitoring Folder Drive &amp; Spreadsheet</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Klik jumlah file untuk melihat seluruh berkas di folder Google Drive, atau gunakan tombol <strong>Isi Spreadsheet</strong> dan <strong>Upload Dokumen</strong>.</p>
+                </div>
+                <div class="flex flex-wrap gap-2.5">
+                    <div class="relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="monitoringSearch" placeholder="Cari instansi / kode..."
+                               class="pl-9 pr-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <select id="monitoringSektorFilter" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="">Semua Sektor</option>
+                    </select>
+                    <select id="monitoringSheetFilter" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="">Semua Spreadsheet</option>
+                        <option value="terisi">Spreadsheet Terisi</option>
+                        <option value="kosong">Spreadsheet Belum Diisi</option>
+                    </select>
+                    <select id="monitoringStatusFilter" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="">Semua Status</option>
+                        <option value="Belum Mengirim">Belum Mengirim</option>
+                        <option value="Sudah Mengirim">Sudah Mengirim</option>
+                        <option value="Dalam Pemeriksaan">Dalam Pemeriksaan</option>
+                        <option value="Perlu Perbaikan">Perlu Perbaikan</option>
+                        <option value="Lengkap">Lengkap</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto mt-4">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                            <th class="py-3 px-4">#</th>
+                            <th class="py-3 px-4">Kode</th>
+                            <th class="py-3 px-4">Nama Instansi</th>
+                            <th class="py-3 px-4">Sumber Pantau</th>
+                            <th class="py-3 px-4">Link Spreadsheet</th>
+                            <th class="py-3 px-4 text-center">File di Drive</th>
+                            <th class="py-3 px-4">Status Upload</th>
+                            <th class="py-3 px-4">Pembaruan</th>
+                            <th class="py-3 px-4 text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="monitoringTableBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modal Daftar File di Folder Google Drive -->
+    <div id="driveFilesModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm" id="driveFilesModalBackdrop"></div>
+        <div class="relative bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-xl w-full p-6 z-10 max-h-[85vh] flex flex-col">
+            <div class="flex items-start justify-between gap-3 pb-4 border-b border-slate-100">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-blue-700">Isi Folder Google Drive</span>
+                    <h3 id="driveFilesModalTitle" class="font-display font-bold text-lg text-navy-900 mt-0.5"></h3>
+                </div>
+                <button type="button" id="driveFilesModalClose" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div id="driveFilesModalBody" class="py-4 overflow-y-auto space-y-2 flex-1"></div>
+
+            <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-2">
+                <a id="driveFilesModalFolderLink" href="#" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-navy-900 hover:bg-blue-700 text-white text-xs font-semibold transition-colors">
+                    <i data-lucide="hard-drive" class="w-3.5 h-3.5"></i>
+                    <span>Buka Folder di Google Drive</span>
+                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer class="mt-16 border-t border-slate-200/80 bg-white/80 backdrop-blur-md">
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+            <div class="md:col-span-5">
+                <div class="flex items-center gap-3">
+                    <img src="../../assets/img/logo-bps.png" alt="Logo BPS Kota Depok" class="w-10 h-10 object-contain">
+                    <div>
+                        <div class="text-[11px] font-bold tracking-widest uppercase text-blue-700" data-setting="instansi_penyelenggara">BPS Kota Depok</div>
+                        <div class="font-display font-bold text-lg text-navy-900" data-setting="app_name">PORTAL DDA 2027 – KOTA DEPOK</div>
+                    </div>
+                </div>
+                <p class="mt-3 text-sm text-slate-600 leading-relaxed max-w-md">"<span data-setting="tagline">Kolaborasi Data, Mewujudkan Statistik Kota Depok yang Berkualitas</span>"</p>
+                <div class="mt-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 text-xs font-medium text-slate-700">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    Penyimpanan Dokumen: <strong class="text-navy-900">Google Drive Terintegrasi</strong>
+                </div>
+            </div>
+            <div class="md:col-span-4">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Navigasi Portal</h4>
+                <ul class="grid grid-cols-2 gap-y-2 gap-x-4 text-sm text-slate-600">
+                    <li><a href="../../index.html" class="hover:text-blue-700 transition-colors">Beranda</a></li>
+                    <li><a href="../instansi/index.html" class="hover:text-blue-700 transition-colors">Daftar Instansi</a></li>
+                    <li><a href="../monitoring/index.html" class="hover:text-blue-700 transition-colors">Monitoring Upload</a></li>
+                    <li><a href="../panduan/index.html" class="hover:text-blue-700 transition-colors">Panduan Akses</a></li>
+                </ul>
+            </div>
+            <div class="md:col-span-3">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Kontak BPS Kota Depok</h4>
+                <ul class="space-y-2 text-xs sm:text-sm text-slate-600">
+                    <li class="flex items-start gap-2"><i data-lucide="map-pin" class="w-4 h-4 text-blue-600 shrink-0 mt-0.5"></i><span data-setting="contact_address">Jl. Boulevard Grand Depok City, Kota Depok, Jawa Barat 16413</span></li>
+                    <li class="flex items-center gap-2"><i data-lucide="phone" class="w-4 h-4 text-blue-600 shrink-0"></i><span data-setting="contact_phone">(021) 7710370</span></li>
+                    <li class="flex items-center gap-2"><i data-lucide="mail" class="w-4 h-4 text-blue-600 shrink-0"></i><span data-setting="contact_email">bps3276@bps.go.id</span></li>
+                    <li class="flex items-center gap-2"><i data-lucide="globe" class="w-4 h-4 text-blue-600 shrink-0"></i><a href="https://depokkota.bps.go.id" target="_blank" rel="noopener noreferrer" data-setting="contact_website" class="hover:text-blue-700 underline underline-offset-2">https://depokkota.bps.go.id</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="mt-8 pt-6 border-t border-slate-200/70 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+            <span>&copy; 2026 <span data-setting="instansi_penyelenggara">BPS Kota Depok</span>. Direktori Dokumen Kota Depok Dalam Angka <span data-setting="tahun_publikasi">2027</span>.</span>
+            <span>Periode Kegiatan: <span data-setting="periode_kegiatan">Desember 2026 – Februari 2027</span></span>
+        </div>
+    </div>
+</footer>
+
+<div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+<script src="../../assets/js/app.js?v=202708"></script>
+<script src="../../assets/js/portal.js?v=202708"></script>
+</body>
+</html>
