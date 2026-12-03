@@ -11,22 +11,25 @@ declare(strict_types=1);
 // PENGATURAN KONEKSI DATABASE POSTGRESQL
 // Prioritas: DATABASE_URL -> Env Vars (DB_* / PG*) -> Default Lokal XAMPP/Windows
 // =============================================================================
-$__dbUrl = getenv('DATABASE_URL') ?: '';
-$__parsedDb = $__dbUrl !== '' ? parse_url($__dbUrl) : false;
-$__parsedQuery = [];
-if (is_array($__parsedDb) && !empty($__parsedDb['query'])) {
-    parse_str($__parsedDb['query'], $__parsedQuery);
-}
-
 $__envFirst = static function (array $keys, string $default = ''): string {
     foreach ($keys as $key) {
         $val = getenv($key);
+        if ($val === false || $val === '') {
+            $val = $_ENV[$key] ?? ($_SERVER[$key] ?? '');
+        }
         if ($val !== false && $val !== '') {
             return (string) $val;
         }
     }
     return $default;
 };
+
+$__dbUrl = $__envFirst(['DATABASE_URL', 'DATABASE_PRIVATE_URL', 'DATABASE_PUBLIC_URL', 'POSTGRES_URL', 'POSTGRESQL_URL'], '');
+$__parsedDb = $__dbUrl !== '' ? parse_url($__dbUrl) : false;
+$__parsedQuery = [];
+if (is_array($__parsedDb) && !empty($__parsedDb['query'])) {
+    parse_str($__parsedDb['query'], $__parsedQuery);
+}
 
 define('DB_HOST', (is_array($__parsedDb) && !empty($__parsedDb['host']))
     ? (string) $__parsedDb['host']
@@ -125,9 +128,13 @@ function db(bool $throwOnError = false): PDO
 
         http_response_code(500);
         if (stripos($errMsg, 'password') !== false || stripos($errMsg, 'authentication') !== false) {
-            die('Autentikasi PostgreSQL gagal. Isi password user "' . htmlspecialchars(DB_USER, ENT_QUOTES, 'UTF-8') . '" pada konstanta DB_PASSWORD di config/database.php.');
+            die('Autentikasi PostgreSQL gagal. Periksa username/password PostgreSQL pada environment variable (DATABASE_URL) atau config/database.php.');
         }
-        die('Koneksi database PostgreSQL gagal. Pastikan layanan PostgreSQL aktif (port ' . htmlspecialchars(DB_PORT, ENT_QUOTES, 'UTF-8') . ') dan konfigurasi pada config/database.php sudah sesuai.');
+        $isCloudEnv = (getenv('RAILWAY_ENVIRONMENT') !== false || getenv('RAILWAY_SERVICE_ID') !== false || getenv('RENDER') !== false);
+        if ($isCloudEnv && DB_HOST === '127.0.0.1') {
+            die('Koneksi database PostgreSQL gagal: variable DATABASE_URL belum terhubung ke layanan web ini (masih mengarah ke 127.0.0.1:5432). Tambahkan variable DATABASE_URL dari layanan PostgreSQL Anda, lalu redeploy. Detail dapat diperiksa di /test_db.php.');
+        }
+        die('Koneksi database PostgreSQL gagal (' . htmlspecialchars(DB_HOST . ':' . DB_PORT, ENT_QUOTES, 'UTF-8') . '). Pastikan layanan PostgreSQL aktif dan konfigurasi/environment variable sudah sesuai. Detail error dapat dilihat di /test_db.php.');
     }
 
     return $pdo;
