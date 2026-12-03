@@ -6,8 +6,9 @@ RUN apt-get update \
     && docker-php-ext-install -j"$(nproc)" pdo_pgsql pgsql \
     && rm -rf /var/lib/apt/lists/*
 
-# Aktifkan modul Apache yang diperlukan untuk keamanan & .htaccess
-RUN a2enmod headers rewrite
+# Pastikan hanya satu MPM (mpm_prefork untuk mod_php) yang aktif, lalu aktifkan headers & rewrite
+RUN rm -f /etc/apache2/mods-enabled/mpm_*.load /etc/apache2/mods-enabled/mpm_*.conf \
+    && a2enmod mpm_prefork headers rewrite
 
 # Konfigurasi PHP (batas upload 32M/64M sesuai dokumentasi & timezone)
 RUN { \
@@ -21,13 +22,15 @@ RUN { \
 
 # Izinkan .htaccess di /var/www/html (termasuk proteksi uploads/.htaccess)
 RUN { \
+        echo "ServerName localhost"; \
         echo "<Directory /var/www/html>"; \
         echo "    Options -Indexes +FollowSymLinks"; \
         echo "    AllowOverride All"; \
         echo "    Require all granted"; \
         echo "</Directory>"; \
     } > /etc/apache2/conf-available/portal-dda.conf \
-    && a2enconf portal-dda
+    && a2enconf portal-dda \
+    && apache2ctl -t
 
 WORKDIR /var/www/html
 COPY . /var/www/html
